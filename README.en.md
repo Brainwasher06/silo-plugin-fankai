@@ -16,6 +16,10 @@ This community plugin uses FanKai’s public metadata for **One Piece Kaï** and
 3. In a dedicated library, enable **FanKai** as a metadata provider for **Series**, **Season**, and **Episode**. Turn off local NFO reading in that library if you want to use the plugin’s metadata exclusively.
 4. Use separate `One Piece Kaï` and `One Piece Yabai` folders. Follow FanKai numbering in episode filenames, for example `One Piece Yabai - S08E68.mkv`. Put the five films in the Yabai folder and number them `S00E01` through `S00E05` in FanKai order.
 
+### Link a manually imported installation
+
+On Silo 0.24.1, a plugin imported from a file receives catalog updates once linked to the repository. Add the repository, then send a `POST /api/v2/admin/plugins/installations` request with the repository ID (`repository_id`), `plugin_id: "fankai.metadata"`, and the `version` shown in the catalog. This replaces the plugin in place and preserves its installation ID and library settings.
+
 ## Compatibility
 
 The plugin was tested with Silo 0.24.1. Release binaries target Linux x86-64 and macOS Apple Silicon. This project publishes the catalog with a SHA-256 checksum for each binary.
