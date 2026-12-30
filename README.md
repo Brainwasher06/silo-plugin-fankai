@@ -2,7 +2,7 @@
 
 [English documentation](README.en.md)
 
-Ce plugin communautaire utilise les métadonnées publiques de FanKai pour **One Piece Kaï** et **One Piece Yabai**. Les deux éditions restent des séries distinctes et conservent leur numérotation FanKai. La saison 0 de Yabai contient les cinq films officiels. Le plugin fournit aussi les illustrations et le portrait vertical des Kaïeurs.
+Ce plugin communautaire utilise les métadonnées publiques du catalogue FanKai pour les séries, les saisons et les épisodes. Il fournit aussi les illustrations et le portrait vertical des Kaïeurs. Chaque édition garde son identifiant et sa numérotation FanKai. Pour One Piece, Kaï et Yabai restent deux séries distinctes et les cinq films officiels figurent dans la saison 0 de Yabai.
 
 ## Installer et mettre à jour
 
@@ -14,7 +14,9 @@ Ce plugin communautaire utilise les métadonnées publiques de FanKai pour **One
 
 2. Dans le catalogue, installez **FanKai Metadata**. Les prochaines versions seront proposées depuis le même dépôt. Les [versions GitHub](https://github.com/Brainwasher06/silo-plugin-fankai/releases) proposent aussi les binaires pour une importation manuelle.
 3. Dans une bibliothèque dédiée, activez **FanKai** pour les fournisseurs de métadonnées **Série**, **Saison** et **Épisode**. Désactivez la lecture des NFO dans cette bibliothèque si vous souhaitez utiliser exclusivement les métadonnées du plugin.
-4. Utilisez deux dossiers distincts, `One Piece Kaï` et `One Piece Yabai`. Nommez les épisodes avec leur numéro FanKai, par exemple `One Piece Yabai - S08E68.mkv`. Placez les cinq films dans le dossier Yabai et numérotez-les de `S00E01` à `S00E05` dans l’ordre FanKai.
+4. Utilisez le titre complet du catalogue FanKai comme nom de dossier, avec l’édition et l’année entre parenthèses, par exemple `Hunter x Hunter Kaï (2011)`. L’année aide Silo 0.24.1 à accepter un résultat FanKai lors d’un scan automatique. Nommez les épisodes avec leur numéro FanKai, par exemple `One Piece Yabai - S08E68.mkv`. Placez les cinq films de One Piece dans le dossier Yabai et numérotez-les de `S00E01` à `S00E05` dans l’ordre FanKai.
+
+Si Silo a déjà associé une fiche à la série d’origine, relancez l’identification de cette fiche avec le titre complet de l’édition FanKai.
 
 ### Rattacher une installation importée manuellement
 

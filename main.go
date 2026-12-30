@@ -11,8 +11,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
-	"unicode"
 
 	pluginv1 "github.com/Silo-Server/silo-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
 	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/runtime"
@@ -27,10 +27,7 @@ const apiOrigin = "https://metadata.fankai.fr"
 // reach the original image host.
 const teamAvatar = "fankai://team-portrait"
 
-const (
-	kaiID   = "53"
-	yabaiID = "67"
-)
+const kaiID = "53"
 
 //go:embed manifest.json
 var manifestJSON []byte
@@ -38,8 +35,11 @@ var manifestJSON []byte
 type provider struct {
 	pluginv1.UnimplementedMetadataProviderServer
 	pluginv1.UnimplementedImageResolverServer
-	client  *http.Client
-	baseURL string
+	client         *http.Client
+	baseURL        string
+	catalogMu      sync.Mutex
+	catalog        []show
+	catalogExpires time.Time
 }
 
 type artwork struct {
@@ -52,6 +52,8 @@ type artwork struct {
 type show struct {
 	ID        int     `json:"id"`
 	Title     string  `json:"title"`
+	ShowTitle string  `json:"show_title"`
+	PlexTitle string  `json:"title_for_plex"`
 	Year      int32   `json:"year"`
 	Plot      string  `json:"plot"`
 	Premiered string  `json:"premiered"`
@@ -104,12 +106,15 @@ func (p *provider) request(ctx context.Context, route string, dst any) error {
 		return status.Error(codes.Internal, "invalid FanKai route")
 	}
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "Silo FanKai Metadata/0.1.0")
+	req.Header.Set("User-Agent", "Silo FanKai Metadata")
 	res, err := p.client.Do(req)
 	if err != nil {
 		return status.Errorf(codes.Unavailable, "FanKai request: %v", err)
 	}
 	defer res.Body.Close()
+	if res.StatusCode == http.StatusNotFound {
+		return status.Errorf(codes.NotFound, "FanKai has no metadata at %s", route)
+	}
 	if res.StatusCode != http.StatusOK {
 		return status.Errorf(codes.Unavailable, "FanKai returned HTTP %d for %s", res.StatusCode, route)
 	}
@@ -119,27 +124,11 @@ func (p *provider) request(ctx context.Context, route string, dst any) error {
 	return nil
 }
 
-func showIDForTitle(title string) string {
-	title = strings.ReplaceAll(strings.ToLower(title), "ï", "i")
-	words := strings.FieldsFunc(title, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
-	if len(words) == 4 && words[3] == "1999" {
-		words = words[:3]
-	}
-	switch strings.Join(words, " ") {
-	case "one piece kai":
-		return kaiID
-	case "one piece yabai":
-		return yabaiID
-	default:
-		return ""
-	}
-}
-
-func knownShowID(explicit string, ids *structpb.Struct) string {
+func seriesID(explicit string, ids *structpb.Struct) string {
 	if explicit == "" {
 		explicit = ids.GetFields()["fankai"].GetStringValue()
 	}
-	if explicit == kaiID || explicit == yabaiID {
+	if value, err := strconv.Atoi(explicit); err == nil && value > 0 && strconv.Itoa(value) == explicit {
 		return explicit
 	}
 	return ""
@@ -152,8 +141,8 @@ func providerIDs(id string) *structpb.Struct {
 func (p *provider) getShow(ctx context.Context, id string) (show, error) {
 	var item show
 	err := p.request(ctx, "/series/"+id, &item)
-	if err == nil && (strconv.Itoa(item.ID) != id || showIDForTitle(item.Title) != id) {
-		err = status.Error(codes.DataLoss, "FanKai returned a different One Piece edition")
+	if err == nil && (strconv.Itoa(item.ID) != id || strings.TrimSpace(item.Title) == "") {
+		err = status.Error(codes.DataLoss, "FanKai returned an invalid series record")
 	}
 	return item, err
 }
@@ -181,18 +170,14 @@ func (p *provider) Search(ctx context.Context, req *pluginv1.SearchMetadataReque
 	if req.GetItemType() != "series" {
 		return empty, nil
 	}
-	id := showIDForTitle(req.GetQuery())
-	known := knownShowID("", req.GetProviderIds())
-	if id == "" {
-		id = known
-	}
-	if id == "" || (known != "" && known != id) {
-		return empty, nil
-	}
-	item, err := p.getShow(ctx, id)
+	item, err := p.matchSeries(ctx, req.GetQuery(), req.GetYear(), seriesID("", req.GetProviderIds()))
 	if err != nil {
 		return nil, err
 	}
+	if item.ID == 0 {
+		return empty, nil
+	}
+	id := strconv.Itoa(item.ID)
 	return &pluginv1.SearchMetadataResponse{Results: []*pluginv1.ProviderSearchResult{{
 		ProviderId: id, ProviderIds: providerIDs(id), ItemType: "series", Title: item.Title,
 		Year: item.Year, Overview: item.Plot, ImageUrl: item.Images.Poster, TitleLanguage: "fr",
@@ -264,11 +249,14 @@ func tmdbPersonID(raw string) string {
 }
 
 func (p *provider) GetMetadata(ctx context.Context, req *pluginv1.GetMetadataRequest) (*pluginv1.GetMetadataResponse, error) {
-	id := knownShowID(req.GetProviderId(), req.GetProviderIds())
+	id := seriesID(req.GetProviderId(), req.GetProviderIds())
 	if id == "" || req.GetItemType() != "series" {
 		return &pluginv1.GetMetadataResponse{}, nil
 	}
 	item, err := p.getShow(ctx, id)
+	if status.Code(err) == codes.NotFound {
+		return &pluginv1.GetMetadataResponse{}, nil
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -290,7 +278,7 @@ func (p *provider) GetMetadata(ctx context.Context, req *pluginv1.GetMetadataReq
 
 func (p *provider) GetSeasons(ctx context.Context, req *pluginv1.GetSeasonsRequest) (*pluginv1.GetSeasonsResponse, error) {
 	result := &pluginv1.GetSeasonsResponse{}
-	id := knownShowID(req.GetSeriesProviderId(), req.GetProviderIds())
+	id := seriesID(req.GetSeriesProviderId(), req.GetProviderIds())
 	if id == "" {
 		return result, nil
 	}
@@ -310,7 +298,7 @@ func (p *provider) GetSeasons(ctx context.Context, req *pluginv1.GetSeasonsReque
 
 func (p *provider) GetEpisodes(ctx context.Context, req *pluginv1.GetEpisodesRequest) (*pluginv1.GetEpisodesResponse, error) {
 	result := &pluginv1.GetEpisodesResponse{}
-	id := knownShowID(req.GetSeriesProviderId(), req.GetProviderIds())
+	id := seriesID(req.GetSeriesProviderId(), req.GetProviderIds())
 	if id == "" {
 		return result, nil
 	}
@@ -343,8 +331,8 @@ func (p *provider) GetEpisodes(ctx context.Context, req *pluginv1.GetEpisodesReq
 
 func (p *provider) GetImages(ctx context.Context, req *pluginv1.GetImagesRequest) (*pluginv1.GetImagesResponse, error) {
 	result := &pluginv1.GetImagesResponse{}
-	id := knownShowID(req.GetProviderId(), req.GetProviderIds())
-	if id == "" {
+	id := seriesID(req.GetProviderId(), req.GetProviderIds())
+	if id == "" || (req.GetItemType() != "" && req.GetItemType() != "series") {
 		return result, nil
 	}
 	add := func(a artwork, seasonNumber *int32) {

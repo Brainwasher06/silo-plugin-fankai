@@ -2,7 +2,7 @@
 
 [Documentation en français](README.md)
 
-This community plugin uses FanKai’s public metadata for **One Piece Kaï** and **One Piece Yabai**. It keeps both editions as separate shows and uses FanKai episode numbering. Yabai’s season 0 contains the five official films. The plugin also supplies artwork and a portrait-format image for the credited FanKai editors.
+This community plugin uses the public FanKai catalog for series, season, and episode metadata. It also supplies artwork and a portrait-format image for the credited FanKai editors. Each edition keeps its own FanKai ID and episode numbering. One Piece Kaï and Yabai remain separate shows, with the five official films in Yabai’s season 0.
 
 ## Install and update
 
@@ -14,7 +14,9 @@ This community plugin uses FanKai’s public metadata for **One Piece Kaï** and
 
 2. Install **FanKai Metadata** from the catalog. Future versions will appear in the same repository. You can also import the binaries manually from [GitHub Releases](https://github.com/Brainwasher06/silo-plugin-fankai/releases).
 3. In a dedicated library, enable **FanKai** as a metadata provider for **Series**, **Season**, and **Episode**. Turn off local NFO reading in that library if you want to use the plugin’s metadata exclusively.
-4. Use separate `One Piece Kaï` and `One Piece Yabai` folders. Follow FanKai numbering in episode filenames, for example `One Piece Yabai - S08E68.mkv`. Put the five films in the Yabai folder and number them `S00E01` through `S00E05` in FanKai order.
+4. Name folders after their full FanKai catalog titles, including the edition and year in parentheses, as in `Hunter x Hunter Kaï (2011)`. The year helps Silo 0.24.1 accept a FanKai result during automatic scanning. Follow FanKai numbering in episode filenames, for example `One Piece Yabai - S08E68.mkv`. Put the five One Piece films in the Yabai folder and number them `S00E01` through `S00E05` in FanKai order.
+
+If Silo already matched an item to the original series, identify it again using the full title of the FanKai edition.
 
 ### Link a manually imported installation
 

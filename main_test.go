@@ -4,13 +4,16 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 
 	pluginv1 "github.com/Silo-Server/silo-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
 )
 
 func TestOnePieceEditionsAndFanKaiNumbering(t *testing.T) {
+	const yabaiID = "67"
 	responses := map[string]string{
+		"/series":    `[{"id":53,"title":"One Piece Kaï","year":1999},{"id":67,"title":"One Piece Yabai","year":1999}]`,
 		"/series/53": `{"id":53,"title":"One Piece Kaï","year":1999,"genres":"Kaï,Action"}`,
 		"/series/67/actors": `{"actors":[
 			{"name":"Cho","role":"Brook (voice)","profile_url":"https://www.themoviedb.org/person/560354","thumb_url":"https://image.tmdb.org/example.jpg"},
@@ -99,4 +102,94 @@ func TestOnePieceEditionsAndFanKaiNumbering(t *testing.T) {
 	check(yabaiID, 8, []string{"1254", "1255"}, []string{"L'île bipolaire", "Derrière le sourire"})
 	check(kaiID, 0, nil, nil)
 	check(yabaiID, 0, []string{"1013", "1014", "1012", "1015", "1016"}, []string{"Strong World", "Z", "Gold", "Stampede", "Red"})
+}
+
+func TestCatalogMatchesFanKaiEditions(t *testing.T) {
+	var catalogRequests atomic.Int32
+	responses := map[string]string{
+		"/series": `[
+			{"id":27,"title":"Bleach Yabai","year":2004,"original_title":"Bleach"},
+			{"id":71,"title":"Hunter x Hunter Kaï (2011)","year":2011},
+			{"id":82,"title":"Hunter x Hunter Kaï (1999)","year":1999},
+			{"id":76,"title":"Frieren Henshū","year":2023},
+			{"id":100,"title":"Dr.Stone Henshū","title_for_plex":"Dr Stone Henshū","year":2019},
+			{"id":101,"title":"Dragon Ball GT Fan-Cut","year":1996},
+			{"id":117,"title":"Re Zero Henshū","year":2020},
+			{"id":49,"title":"Re Zero Kaï","year":2020}
+		]`,
+		"/series/76":            `{"id":76,"title":"Frieren Henshū","year":2023,"images":{"poster":"https://metadata.fankai.fr/series/76/image/poster"}}`,
+		"/series/76/actors":     `{"actors":[]}`,
+		"/series/76/seasons":    `{"seasons":[{"id":201,"season_number":0,"title":"Bonus"},{"id":202,"season_number":1,"title":"Voyage"}]}`,
+		"/seasons/202/episodes": `{"episodes":[{"id":301,"episode_number":4,"title":"Un épisode FanKai"}]}`,
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/series" {
+			catalogRequests.Add(1)
+		}
+		if response, exists := responses[r.URL.Path]; exists {
+			fmt.Fprint(w, response)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer srv.Close()
+	p := &provider{client: srv.Client(), baseURL: srv.URL}
+	for _, tc := range []struct {
+		query   string
+		year    int32
+		knownID string
+		want    string
+	}{
+		{query: "Dr Stone Henshu", want: "100"},
+		{query: "Dragon Ball GT Fan Cut", want: "101"},
+		{query: "Hunter x Hunter Kai", year: 1999, want: "82"},
+		{query: "Hunter x Hunter Kaï (2011)", want: "71"},
+		{query: "Hunter x Hunter Kaï", knownID: "82", want: "82"},
+		{query: "Hunter x Hunter Kaï"},
+		{query: "Hunter x Hunter Kaï (2011)", knownID: "82"},
+		{query: "Frieren Henshu (2025)"},
+		{query: "Bleach Yabai", want: "27"},
+		{query: "Bleach Kaï"},
+		{query: "Bleach"},
+		{query: "Re:Zero Kaï", want: "49"},
+		{query: "Re Zero Henshu", want: "117"},
+		{knownID: "76", want: "76"},
+		{knownID: "999"},
+	} {
+		got, err := p.Search(t.Context(), &pluginv1.SearchMetadataRequest{
+			Query: tc.query, Year: tc.year, ProviderIds: providerIDs(tc.knownID), ItemType: "series",
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if tc.want == "" {
+			if len(got.Results) != 0 {
+				t.Errorf("search %q matched %v", tc.query, got.Results)
+			}
+			continue
+		}
+		if len(got.Results) != 1 || got.Results[0].ProviderId != tc.want {
+			t.Errorf("search %q = %v, want %s", tc.query, got.Results, tc.want)
+		}
+	}
+	if got := catalogRequests.Load(); got != 1 {
+		t.Fatalf("catalog was requested %d times, want 1", got)
+	}
+
+	details, err := p.GetMetadata(t.Context(), &pluginv1.GetMetadataRequest{ProviderId: "76", ItemType: "series"})
+	if err != nil || details.GetItem().GetTitle() != "Frieren Henshū" {
+		t.Fatalf("Frieren details = %v, %v", details, err)
+	}
+	seasons, err := p.GetSeasons(t.Context(), &pluginv1.GetSeasonsRequest{ProviderIds: providerIDs("76")})
+	if err != nil || len(seasons.GetSeasons()) != 2 || seasons.Seasons[0].SeasonNumber != 0 {
+		t.Fatalf("Frieren seasons = %v, %v", seasons, err)
+	}
+	episodes, err := p.GetEpisodes(t.Context(), &pluginv1.GetEpisodesRequest{SeriesProviderId: "76", SeasonNumber: 1})
+	if err != nil || len(episodes.GetEpisodes()) != 1 || episodes.Episodes[0].EpisodeNumber != 4 {
+		t.Fatalf("Frieren episodes = %v, %v", episodes, err)
+	}
+	images, err := p.GetImages(t.Context(), &pluginv1.GetImagesRequest{ProviderId: "76", ItemType: "series"})
+	if err != nil || len(images.GetImages()) != 1 || images.Images[0].Kind != "poster" {
+		t.Fatalf("Frieren artwork = %v, %v", images, err)
+	}
 }
