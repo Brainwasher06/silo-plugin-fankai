@@ -1,0 +1,54 @@
+{
+  "plugin_id": "fankai.metadata",
+  "version": "0.1.2",
+  "checksum": "__CHECKSUM__",
+  "silo_api_version": "v1",
+  "presentation": {
+    "display_name": "FanKai Metadata",
+    "summary": "FanKai metadata for One Piece Kaï and One Piece Yabai.",
+    "setup_markdown": "Enable FanKai in the series, season, and episode provider chains of a dedicated FanKai library.",
+    "license_spdx": "NOASSERTION",
+    "source_url": "https://github.com/Brainwasher06/silo-plugin-fankai",
+    "support_url": "https://github.com/Brainwasher06/silo-plugin-fankai/issues",
+    "changelog_url": "https://github.com/Brainwasher06/silo-plugin-fankai/releases"
+  },
+  "supported_platforms": [
+    {
+      "os": "linux",
+      "arch": "amd64"
+    },
+    {
+      "os": "darwin",
+      "arch": "arm64"
+    }
+  ],
+  "capabilities": [
+    {
+      "type": "metadata_provider.v1",
+      "id": "fankai",
+      "display_name": "FanKai",
+      "description": "Series, seasons, episodes, and artwork with FanKai numbering.",
+      "metadata": {
+        "default_enabled": false,
+        "default_priority": {
+          "series": 20,
+          "season": 20,
+          "episode": 20
+        }
+      }
+    },
+    {
+      "type": "image_resolver.v1",
+      "id": "fankai-portraits",
+      "display_name": "FanKai portraits",
+      "description": "Resolve the built-in FanKai credit portrait.",
+      "metadata": {
+        "schemes": [
+          "fankai"
+        ],
+        "priority": 100
+      }
+    }
+  ],
+  "global_config_schema": []
+}

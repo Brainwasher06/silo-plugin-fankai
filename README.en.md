@@ -1,0 +1,34 @@
+# FanKai Metadata for Silo
+
+[Documentation en français](README.md)
+
+This community plugin uses FanKai’s public metadata for **One Piece Kaï** and **One Piece Yabai**. It keeps both editions as separate shows and uses FanKai episode numbering. Yabai’s season 0 contains the five official films. The plugin also supplies artwork and a portrait-format image for the credited FanKai editors.
+
+## Install and update
+
+1. In Silo, open **Administration → Integrations → Plugins** and add a repository with this catalog URL.
+
+   ```text
+   https://github.com/Brainwasher06/silo-plugin-fankai/releases/download/silo-catalog/index.json
+   ```
+
+2. Install **FanKai Metadata** from the catalog. Future versions will appear in the same repository. You can also import the binaries manually from [GitHub Releases](https://github.com/Brainwasher06/silo-plugin-fankai/releases).
+3. In a dedicated library, enable **FanKai** as a metadata provider for **Series**, **Season**, and **Episode**. Turn off local NFO reading in that library if you want to use the plugin’s metadata exclusively.
+4. Use separate `One Piece Kaï` and `One Piece Yabai` folders. Follow FanKai numbering in episode filenames, for example `One Piece Yabai - S08E68.mkv`. Put the five films in the Yabai folder and number them `S00E01` through `S00E05` in FanKai order.
+
+## Compatibility
+
+The plugin was tested with Silo 0.24.1. Release binaries target Linux x86-64 and macOS Apple Silicon. This project publishes the catalog with a SHA-256 checksum for each binary.
+
+Silo 0.24.1 stores arc titles in season metadata. Its web season picker still shows generic season labels.
+
+## Development
+
+```sh
+go test ./...
+go vet ./...
+```
+
+Each `vX.Y.Z` tag must match the version in `manifest.json`. GitHub Actions builds the binaries, publishes the release, and updates the catalog index. To build the same files locally, run `scripts/build-release.sh vX.Y.Z Brainwasher06/silo-plugin-fankai`.
+
+This is an independent project. FanKai metadata and artwork belong to their respective rights holders.
