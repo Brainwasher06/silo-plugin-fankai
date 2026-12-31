@@ -13,10 +13,12 @@ Ce plugin communautaire utilise les métadonnées publiques du catalogue FanKai 
    ```
 
 2. Dans le catalogue, installez **FanKai Metadata**. Les prochaines versions seront proposées depuis le même dépôt. Les [versions GitHub](https://github.com/Brainwasher06/silo-plugin-fankai/releases) proposent aussi les binaires pour une importation manuelle.
-3. Dans une bibliothèque dédiée, activez **FanKai** pour les fournisseurs de métadonnées **Série**, **Saison** et **Épisode**. Désactivez la lecture des NFO dans cette bibliothèque si vous souhaitez utiliser exclusivement les métadonnées du plugin.
+3. Dans une bibliothèque dédiée, gardez **FanKai** comme seul fournisseur de métadonnées pour **Série**, **Saison** et **Épisode**. Désactivez les métadonnées locales, TVDB et TMDB dans cette bibliothèque. Gardez les fournisseurs habituels dans la bibliothèque des versions originales.
 4. Utilisez le titre complet du catalogue FanKai comme nom de dossier, avec l’édition et l’année entre parenthèses, par exemple `Hunter x Hunter Kaï (2011)`. L’année aide Silo 0.24.1 à accepter un résultat FanKai lors d’un scan automatique. Nommez les épisodes avec leur numéro FanKai, par exemple `One Piece Yabai - S08E68.mkv`. Placez les cinq films de One Piece dans le dossier Yabai et numérotez-les de `S00E01` à `S00E05` dans l’ordre FanKai.
 
-Si Silo a déjà associé une fiche à la série d’origine, relancez l’identification de cette fiche avec le titre complet de l’édition FanKai.
+Si Silo a déjà associé une fiche à la série d’origine, ouvrez la fiche depuis la bibliothèque FanKai et relancez son identification avec le titre complet de l’édition FanKai. Pour actualiser ensuite la fiche, choisissez l’actualisation rapide. L’actualisation complète détache les fichiers avant de les rescanner et peut recréer une fiche provisoire.
+
+Le plugin propose les illustrations FanKai et utilise le fond FanKai comme miniature de série si aucune miniature dédiée n’est fournie. Silo conserve les images que vous avez verrouillées.
 
 ### Rattacher une installation importée manuellement
 

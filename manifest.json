@@ -1,12 +1,12 @@
 {
   "plugin_id": "fankai.metadata",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "checksum": "__CHECKSUM__",
   "silo_api_version": "v1",
   "presentation": {
     "display_name": "FanKai Metadata",
     "summary": "Metadata and artwork for the series and editions in the FanKai catalog.",
-    "setup_markdown": "Enable FanKai in the series, season, and episode provider chains of a dedicated FanKai library.",
+    "setup_markdown": "Use FanKai as the only metadata provider for series, seasons, and episodes in a dedicated FanKai library. This lets Silo keep FanKai editions separate from their original series and select FanKai artwork.",
     "license_spdx": "NOASSERTION",
     "source_url": "https://github.com/Brainwasher06/silo-plugin-fankai",
     "support_url": "https://github.com/Brainwasher06/silo-plugin-fankai/issues",

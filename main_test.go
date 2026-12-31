@@ -117,7 +117,8 @@ func TestCatalogMatchesFanKaiEditions(t *testing.T) {
 			{"id":117,"title":"Re Zero Henshū","year":2020},
 			{"id":49,"title":"Re Zero Kaï","year":2020}
 		]`,
-		"/series/76":            `{"id":76,"title":"Frieren Henshū","year":2023,"images":{"poster":"https://metadata.fankai.fr/series/76/image/poster"}}`,
+		"/series/76":            `{"id":76,"title":"Frieren Henshū","year":2023,"images":{"poster":"https://metadata.fankai.fr/series/76/image/poster","fanart":"https://metadata.fankai.fr/series/76/image/fanart"}}`,
+		"/series/100":           `{"id":100,"title":"Dr.Stone Henshū","year":2019,"images":{"fanart":"https://metadata.fankai.fr/series/100/image/fanart","thumb":"https://metadata.fankai.fr/series/100/image/thumb"}}`,
 		"/series/76/actors":     `{"actors":[]}`,
 		"/series/76/seasons":    `{"seasons":[{"id":201,"season_number":0,"title":"Bonus"},{"id":202,"season_number":1,"title":"Voyage"}]}`,
 		"/seasons/202/episodes": `{"episodes":[{"id":301,"episode_number":4,"title":"Un épisode FanKai"}]}`,
@@ -189,7 +190,13 @@ func TestCatalogMatchesFanKaiEditions(t *testing.T) {
 		t.Fatalf("Frieren episodes = %v, %v", episodes, err)
 	}
 	images, err := p.GetImages(t.Context(), &pluginv1.GetImagesRequest{ProviderId: "76", ItemType: "series"})
-	if err != nil || len(images.GetImages()) != 1 || images.Images[0].Kind != "poster" {
+	if err != nil || len(images.GetImages()) != 3 || images.Images[0].Kind != "poster" ||
+		images.Images[2].Kind != "thumb" || images.Images[2].Url != images.Images[1].Url {
 		t.Fatalf("Frieren artwork = %v, %v", images, err)
+	}
+	images, err = p.GetImages(t.Context(), &pluginv1.GetImagesRequest{ProviderId: "100", ItemType: "series"})
+	if err != nil || len(images.GetImages()) != 2 || images.Images[1].Kind != "thumb" ||
+		images.Images[1].Url != "https://metadata.fankai.fr/series/100/image/thumb" {
+		t.Fatalf("Dr. Stone artwork = %v, %v", images, err)
 	}
 }

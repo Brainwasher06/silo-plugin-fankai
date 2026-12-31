@@ -47,6 +47,7 @@ type artwork struct {
 	Fanart string `json:"fanart"`
 	Logo   string `json:"logo"`
 	Banner string `json:"banner"`
+	Thumb  string `json:"thumb"`
 }
 
 type show struct {
@@ -350,6 +351,15 @@ func (p *provider) GetImages(ctx context.Context, req *pluginv1.GetImagesRequest
 			return nil, err
 		}
 		add(item.Images, nil)
+		// A FanKai backdrop can fill the series thumbnail when the catalog has
+		// no separate thumbnail for that edition.
+		thumb := item.Images.Thumb
+		if thumb == "" {
+			thumb = item.Images.Fanart
+		}
+		if thumb != "" {
+			result.Images = append(result.Images, &pluginv1.ImageRecord{Kind: "thumb", Url: thumb})
+		}
 		return result, nil
 	}
 	seasons, err := p.seasons(ctx, id)

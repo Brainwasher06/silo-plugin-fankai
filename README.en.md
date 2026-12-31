@@ -13,10 +13,12 @@ This community plugin uses the public FanKai catalog for series, season, and epi
    ```
 
 2. Install **FanKai Metadata** from the catalog. Future versions will appear in the same repository. You can also import the binaries manually from [GitHub Releases](https://github.com/Brainwasher06/silo-plugin-fankai/releases).
-3. In a dedicated library, enable **FanKai** as a metadata provider for **Series**, **Season**, and **Episode**. Turn off local NFO reading in that library if you want to use the plugin’s metadata exclusively.
+3. In a dedicated library, keep **FanKai** as the only metadata provider for **Series**, **Season**, and **Episode**. Turn off local metadata, TVDB, and TMDB in this library. Keep the usual providers in the library for the original versions.
 4. Name folders after their full FanKai catalog titles, including the edition and year in parentheses, as in `Hunter x Hunter Kaï (2011)`. The year helps Silo 0.24.1 accept a FanKai result during automatic scanning. Follow FanKai numbering in episode filenames, for example `One Piece Yabai - S08E68.mkv`. Put the five One Piece films in the Yabai folder and number them `S00E01` through `S00E05` in FanKai order.
 
-If Silo already matched an item to the original series, identify it again using the full title of the FanKai edition.
+If Silo already matched an item to the original series, open it from the FanKai library and identify it again using the full title of the FanKai edition. Use Quick Refresh for later updates. Complete Refresh clears file links before rescanning and can create a provisional entry.
+
+The plugin supplies FanKai artwork and uses the FanKai backdrop as the series thumbnail when there is no dedicated thumbnail. Silo preserves artwork you have locked.
 
 ### Link a manually imported installation
 
