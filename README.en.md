@@ -39,4 +39,8 @@ go vet ./...
 
 Each `vX.Y.Z` tag must match the version in `manifest.json`. GitHub Actions builds the binaries, publishes the release, and updates the catalog index. To build the same files locally, run `scripts/build-release.sh vX.Y.Z Brainwasher06/silo-plugin-fankai`.
 
-This is an independent project. FanKai metadata and artwork belong to their respective rights holders.
+## About this project
+
+I vibe-coded this plugin as an independent project and have no affiliation with FanKai. If the FanKai team releases its own solution for Silo, I’ll gladly step aside.
+
+FanKai metadata and artwork belong to their respective rights holders.

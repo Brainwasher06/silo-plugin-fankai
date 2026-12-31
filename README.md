@@ -39,4 +39,8 @@ go vet ./...
 
 Chaque tag `vX.Y.Z` doit correspondre à la version de `manifest.json`. GitHub Actions compile les binaires, publie la version et actualise l’index du catalogue. On peut préparer les mêmes fichiers localement avec `scripts/build-release.sh vX.Y.Z Brainwasher06/silo-plugin-fankai`.
 
-Ce plugin est un projet indépendant. Les métadonnées et les visuels FanKai restent la propriété de leurs ayants droit.
+## À propos du projet
+
+J’ai vibecodé ce plugin en indépendant et je ne suis pas affilié à FanKai. Si l’équipe FanKai propose un jour sa propre solution pour Silo, je lui laisserai volontiers la place.
+
+Les métadonnées et les visuels FanKai restent la propriété de leurs ayants droit.
